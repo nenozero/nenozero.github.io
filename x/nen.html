@@ -1,0 +1,2115 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zios: The Awakening - Epic Edition</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #00ff00;
+            --primary-dark: #00aa00;
+            --primary-darker: #008800;
+            --secondary: #00cc00;
+            --danger: #ff0000;
+            --warning: #ffcc00;
+            --info: #00ffff;
+            --bg: #000;
+            --text: #00ff00;
+            --glow: rgba(0, 255, 0, 0.5);
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        body.mode-high-contrast {
+            --primary: #fff;
+            --primary-dark: #ccc;
+            --primary-darker: #999;
+            --secondary: #eee;
+            --text: #fff;
+            --glow: rgba(255, 255, 255, 0.5);
+        }
+
+        body.mode-light {
+            --primary: #006600;
+            --primary-dark: #004400;
+            --primary-darker: #002200;
+            --secondary: #008800;
+            --bg: #f0f0f0;
+            --text: #003300;
+            --glow: rgba(0, 102, 0, 0.5);
+        }
+
+        body.mode-colorblind {
+            --primary: #0088ff;
+            --primary-dark: #0066cc;
+            --primary-darker: #004499;
+            --secondary: #00aaff;
+            --text: #0088ff;
+            --glow: rgba(0, 136, 255, 0.5);
+        }
+
+        body.mode-cyberpunk {
+            --primary: #ff00ff;
+            --primary-dark: #cc00cc;
+            --primary-darker: #990099;
+            --secondary: #ff00aa;
+            --bg: #0a0015;
+            --text: #ff00ff;
+            --glow: rgba(255, 0, 255, 0.5);
+        }
+
+        body.mode-fire {
+            --primary: #ff4400;
+            --primary-dark: #cc3300;
+            --primary-darker: #992200;
+            --secondary: #ff6600;
+            --bg: #100000;
+            --text: #ff4400;
+            --glow: rgba(255, 68, 0, 0.5);
+        }
+
+        /* TEXT SIZE SYSTEM - affects ALL text */
+        body.size-small { font-size: 8px; }
+        body.size-medium { font-size: 10px; }
+        body.size-large { font-size: 12px; }
+
+        body.font-arial { font-family: Arial, sans-serif; }
+        body.font-comic { font-family: 'Comic Sans MS', cursive; }
+
+        .starfield {
+            position: fixed;
+            inset: 0;
+            background: #000;
+            z-index: 0;
+        }
+
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: #fff;
+            border-radius: 50%;
+            opacity: 0.3;
+            animation: twinkle 3s infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.8; }
+        }
+
+        /* Animated background particles */
+        .particles {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: var(--primary);
+            opacity: 0.3;
+            animation: float 10s infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) translateX(0); }
+            25% { transform: translateY(-100vh) translateX(50px); }
+            50% { transform: translateY(-200vh) translateX(-50px); }
+            75% { transform: translateY(-300vh) translateX(100px); }
+        }
+
+        .scanline-bg {
+            position: fixed;
+            inset: 0;
+            opacity: 0.15;
+            pointer-events: none;
+            background: repeating-linear-gradient(0deg, transparent, transparent 2px, var(--primary) 2px, var(--primary) 4px);
+            animation: scan 6s linear infinite;
+            z-index: 0;
+        }
+
+        body.anim-none .scanline-bg { animation: none; }
+
+        @keyframes scan {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100%); }
+        }
+
+        .matrix-rain {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.08;
+        }
+
+        body.mode-light .matrix-rain,
+        body.mode-high-contrast .matrix-rain,
+        body.anim-none .matrix-rain {
+            display: none;
+        }
+
+        .crt-overlay {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background: 
+                radial-gradient(ellipse at center, transparent 0%, rgba(0, 0, 0, 0.3) 100%),
+                repeating-linear-gradient(0deg, rgba(0, 255, 0, 0.08) 0px, transparent 1px, transparent 2px, rgba(0, 255, 0, 0.08) 3px);
+            z-index: 1;
+        }
+
+        body.mode-light .crt-overlay,
+        body.mode-high-contrast .crt-overlay,
+        body.anim-reduced .crt-overlay,
+        body.anim-none .crt-overlay {
+            display: none;
+        }
+
+        @keyframes flicker {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.98; }
+        }
+
+        .container {
+            animation: flicker 0.15s infinite;
+        }
+
+        body.anim-reduced .container { animation: flicker 1s infinite; }
+        body.anim-none .container { animation: none; }
+
+        .glitch-overlay {
+            position: fixed;
+            inset: 0;
+            background: var(--danger);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        .glitch-overlay.active {
+            animation: glitch 0.3s;
+        }
+
+        @keyframes glitch {
+            0%, 100% { opacity: 0; }
+            50% { opacity: 0.15; }
+        }
+
+        /* Epic glow pulse effect - MORE SUBTLE */
+        @keyframes epicGlow {
+            0%, 100% { 
+                box-shadow: 0 0 5px var(--glow), 
+                            0 0 10px var(--glow),
+                            inset 0 0 10px rgba(0, 0, 0, 0.5);
+            }
+            50% { 
+                box-shadow: 0 0 8px var(--glow), 
+                            0 0 15px var(--glow),
+                            inset 0 0 15px rgba(0, 0, 0, 0.3);
+            }
+        }
+
+        .container {
+            position: relative;
+            z-index: 10;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 1.5rem 0.75rem;
+            opacity: 0;
+            animation: fadeIn 0.5s forwards;
+        }
+
+        body.anim-none .container { animation: none; opacity: 1; }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        .header {
+            text-align: center;
+            border: 3px solid var(--primary-dark);
+            padding: 1.5rem;
+            background: rgba(0, 0, 0, 0.95);
+            margin-bottom: 1.5rem;
+            position: relative;
+            animation: epicGlow 3s ease-in-out infinite;
+            backdrop-filter: blur(10px);
+        }
+
+        body.mode-light .header {
+            background: rgba(255, 255, 255, 0.95);
+        }
+
+        .header::before {
+            content: '█▓▒░ SYSTEM ONLINE ░▒▓█';
+            position: absolute;
+            top: 0.5rem;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.65em;
+            opacity: 0.6;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--primary), transparent);
+            animation: slideGlow 2s ease-in-out infinite;
+        }
+
+        @keyframes slideGlow {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        .header h1 {
+            font-size: 3em;
+            font-weight: bold;
+            letter-spacing: 0.3em;
+            text-shadow: 
+                0 0 10px var(--primary), 
+                0 0 20px var(--primary-dark), 
+                0 0 30px var(--primary-darker),
+                0 0 40px var(--primary),
+                0 0 70px var(--primary),
+                0 0 80px var(--primary);
+            margin-bottom: 0.5rem;
+            animation: titlePulse 4s ease-in-out infinite;
+            background: linear-gradient(45deg, var(--primary), var(--secondary), var(--primary));
+            background-size: 200% 200%;
+            animation: titlePulse 4s ease-in-out infinite, gradientShift 3s ease infinite;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        @keyframes titlePulse {
+            0%, 100% { 
+                text-shadow: 0 0 10px var(--primary), 0 0 20px var(--primary-dark), 0 0 30px var(--primary-darker);
+                filter: brightness(1);
+            }
+            50% { 
+                text-shadow: 0 0 20px var(--primary), 0 0 30px var(--primary-dark), 0 0 40px var(--primary-darker), 0 0 50px var(--primary);
+                filter: brightness(1.2);
+            }
+        }
+
+        body.anim-none .header h1 { animation: none; }
+
+        body.mode-light .header h1 {
+            text-shadow: none;
+            animation: none;
+            -webkit-text-fill-color: var(--text);
+        }
+
+        .header p {
+            font-size: 0.875em;
+            opacity: 0.8;
+            color: var(--secondary);
+            text-shadow: 0 0 5px var(--secondary);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 1.5rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .nav-button {
+            padding: 0.75em 1.25em;
+            border: 2px solid var(--primary-dark);
+            background: linear-gradient(135deg, rgba(0, 30, 0, 0.8), rgba(0, 50, 0, 0.5));
+            color: var(--primary);
+            font-family: inherit;
+            font-size: 0.875em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+            text-shadow: 0 0 5px var(--primary);
+        }
+
+        .nav-button::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: var(--glow);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .nav-button:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .nav-button:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .nav-button:not(:disabled):hover {
+            background: var(--primary-dark);
+            color: var(--bg);
+            border-color: var(--primary);
+            box-shadow: 0 0 30px var(--glow);
+            transform: translateY(-2px);
+        }
+
+        .nav-button span {
+            position: relative;
+            z-index: 1;
+        }
+
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.5);
+            border: 2px solid var(--primary-dark);
+            border-radius: 10px;
+        }
+
+        .stat {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.75rem;
+            background: rgba(0, 20, 0, 0.5);
+            border: 1px solid var(--primary-dark);
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+
+        .stat:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px var(--glow);
+        }
+
+        .stat-label {
+            opacity: 0.7;
+            font-size: 0.75em;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .stat-value {
+            font-weight: bold;
+            font-size: 1.5em;
+            color: var(--info);
+            text-shadow: 0 0 10px var(--info);
+        }
+
+        .coherence-bar {
+            width: 100%;
+            height: 12px;
+            background: rgba(0, 170, 0, 0.2);
+            border: 2px solid var(--primary-dark);
+            border-radius: 6px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .coherence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--danger), var(--warning), var(--primary));
+            transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            box-shadow: 0 0 20px var(--glow);
+        }
+
+        .coherence-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { left: -100%; }
+            100% { left: 200%; }
+        }
+
+        .settings-btn {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            background: rgba(0, 30, 0, 0.9);
+            border: 2px solid var(--primary-dark);
+            color: var(--primary);
+            padding: 0.75em 1.5em;
+            cursor: pointer;
+            z-index: 100;
+            font-family: inherit;
+            font-weight: bold;
+            transition: all 0.3s;
+            box-shadow: 0 0 20px var(--glow);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .settings-btn:hover {
+            background: var(--primary-dark);
+            color: var(--bg);
+            box-shadow: 0 0 40px var(--glow);
+            transform: scale(1.1);
+        }
+
+        .settings-panel {
+            position: fixed;
+            top: 0;
+            right: -450px;
+            width: 450px;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.98);
+            border-left: 3px solid var(--primary-dark);
+            padding: 2rem;
+            z-index: 200;
+            overflow-y: auto;
+            transition: right 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: -10px 0 50px var(--glow);
+        }
+
+        body.mode-light .settings-panel {
+            background: rgba(240, 240, 240, 0.98);
+        }
+
+        .settings-panel.open {
+            right: 0;
+        }
+
+        .settings-panel h3 {
+            margin-bottom: 1.5rem;
+            color: var(--primary);
+            border-bottom: 2px solid var(--primary-dark);
+            padding-bottom: 0.75rem;
+            font-size: 1.5em;
+            text-shadow: 0 0 10px var(--primary);
+        }
+
+        .setting-group {
+            margin-bottom: 2rem;
+            padding: 1rem;
+            background: rgba(0, 20, 0, 0.5);
+            border: 1px solid var(--primary-dark);
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+
+        .setting-group:hover {
+            border-color: var(--primary);
+            box-shadow: 0 0 15px var(--glow);
+        }
+
+        .setting-group label {
+            display: block;
+            margin-bottom: 0.75rem;
+            color: var(--secondary);
+            font-size: 0.875em;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .setting-group select,
+        .setting-group input[type="range"] {
+            width: 100%;
+            background: rgba(0, 30, 0, 0.8);
+            border: 2px solid var(--primary-dark);
+            color: var(--primary);
+            padding: 0.75em;
+            font-family: inherit;
+            font-size: 1em;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+
+        .setting-group select:focus,
+        .setting-group input[type="range"]:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 15px var(--glow);
+        }
+
+        .toggle-switch {
+            width: 60px;
+            height: 30px;
+            background: rgba(0, 170, 0, 0.3);
+            border: 2px solid var(--primary-dark);
+            border-radius: 15px;
+            position: relative;
+            cursor: pointer;
+            display: inline-block;
+            transition: all 0.3s;
+        }
+
+        .toggle-switch.active {
+            background: rgba(0, 170, 0, 0.7);
+            box-shadow: 0 0 20px var(--glow);
+        }
+
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            width: 22px;
+            height: 22px;
+            background: var(--primary);
+            border-radius: 50%;
+            top: 2px;
+            left: 2px;
+            transition: transform 0.3s;
+            box-shadow: 0 0 10px var(--primary);
+        }
+
+        .toggle-switch.active::after {
+            transform: translateX(30px);
+        }
+
+        .location-box {
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            background: linear-gradient(135deg, rgba(0, 20, 0, 0.9), rgba(0, 40, 0, 0.7));
+            border: 2px solid var(--primary-dark);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            animation: epicGlow 3s ease-in-out infinite;
+            font-size: 1em;
+        }
+
+        .location-icon {
+            font-size: 2em;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* NEW ACHIEVEMENTS BAR - Like v2 */
+        .achievements-bar {
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            background: linear-gradient(135deg, rgba(0, 30, 0, 0.8), rgba(0, 50, 0, 0.6));
+            border: 2px solid var(--primary-dark);
+            border-radius: 10px;
+        }
+
+        .achievements-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .achievements-title {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+            font-size: 1em;
+            font-weight: bold;
+        }
+
+        .achievements-remaining {
+            font-size: 0.75em;
+            opacity: 0.8;
+        }
+
+        .achievements-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .achievement-badge {
+            font-size: 0.75em;
+            padding: 0.4em 0.8em;
+            border: 2px solid var(--primary-dark);
+            background: linear-gradient(135deg, rgba(0, 40, 0, 0.9), rgba(0, 60, 0, 0.7));
+            color: var(--primary);
+            text-shadow: 0 0 5px var(--primary);
+            border-radius: 20px;
+            font-weight: bold;
+            transition: all 0.3s;
+            animation: badgeAppear 0.5s ease-out;
+        }
+
+        @keyframes badgeAppear {
+            0% { transform: scale(0) rotate(-180deg); opacity: 0; }
+            50% { transform: scale(1.2) rotate(10deg); }
+            100% { transform: scale(1) rotate(0); opacity: 1; }
+        }
+
+        .achievement-badge:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 20px var(--glow);
+        }
+
+        .chapter-card {
+            border: 3px solid var(--primary-dark);
+            padding: 1.5rem;
+            background: linear-gradient(135deg, rgba(0, 0, 0, 0.95), rgba(0, 20, 0, 0.9));
+            margin-bottom: 1.5rem;
+            animation: epicGlow 3s ease-in-out infinite;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+
+        body.mode-light .chapter-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(240, 255, 240, 0.9));
+        }
+
+        .chapter-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 1rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid var(--primary-dark);
+            position: relative;
+        }
+
+        .chapter-header::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--primary), transparent);
+            animation: slideGlow 2s ease-in-out infinite;
+        }
+
+        .chapter-title-group {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .chapter-icon {
+            font-size: 3em;
+            filter: drop-shadow(0 0 15px var(--primary));
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .eye-icon, .flame-icon, .cloud-icon, .skull-icon {
+            width: 48px;
+            height: 48px;
+            display: inline-block;
+            filter: drop-shadow(0 0 10px var(--primary));
+        }
+
+        .chapter-title {
+            font-size: 2em;
+            font-weight: bold;
+            letter-spacing: 0.15em;
+            text-shadow: 0 0 15px var(--primary), 0 0 30px var(--primary-dark);
+            animation: textGlow 2s ease-in-out infinite;
+        }
+
+        @keyframes textGlow {
+            0%, 100% { text-shadow: 0 0 10px var(--primary), 0 0 20px var(--primary-dark); }
+            50% { text-shadow: 0 0 20px var(--primary), 0 0 40px var(--primary-dark), 0 0 60px var(--primary); }
+        }
+
+        body.mode-light .chapter-title {
+            text-shadow: none;
+            animation: none;
+        }
+
+        .chapter-location {
+            font-size: 0.875em;
+            opacity: 0.8;
+            margin-top: 0.5rem;
+            color: var(--secondary);
+            text-shadow: 0 0 5px var(--secondary);
+        }
+
+        .ending-badge {
+            font-size: 1.25em;
+            animation: pulse 2s infinite, rotate 4s linear infinite;
+            font-weight: bold;
+            padding: 0.75em 1.5em;
+            border-radius: 25px;
+            border: 2px solid;
+        }
+
+        @keyframes rotate {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(5deg); }
+        }
+
+        body.anim-none .ending-badge { animation: none; }
+
+        .ending-badge.true-ending {
+            color: var(--warning);
+            text-shadow: 0 0 20px var(--warning);
+            border-color: var(--warning);
+            background: rgba(255, 204, 0, 0.2);
+        }
+
+        .ending-badge.bad-ending {
+            color: var(--danger);
+            text-shadow: 0 0 20px var(--danger);
+            border-color: var(--danger);
+            background: rgba(255, 0, 0, 0.2);
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.8; transform: scale(1.05); }
+        }
+
+        .chapter-description {
+            line-height: 1.8;
+            margin-bottom: 1.5rem;
+            white-space: pre-line;
+            text-shadow: 0 0 8px var(--glow);
+            font-size: 1.1em;
+            animation: textShimmer 4s ease-in-out infinite;
+        }
+
+        @keyframes textShimmer {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.95; }
+        }
+
+        body.anim-none .chapter-description { animation: none; }
+
+        body.mode-light .chapter-description {
+            text-shadow: none;
+            animation: none;
+        }
+
+        .ending-text {
+            color: var(--warning);
+            margin-top: 1.5rem;
+            padding: 1.5rem;
+            border: 2px solid var(--warning);
+            background: rgba(255, 204, 0, 0.1);
+            border-radius: 10px;
+            text-shadow: 0 0 15px var(--warning);
+            font-weight: bold;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .choices {
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+        }
+
+        .choice-btn {
+            width: 100%;
+            text-align: left;
+            padding: 1.2em 1.5em;
+            border: 2px solid var(--primary-dark);
+            background: linear-gradient(135deg, rgba(0, 30, 0, 0.7), rgba(0, 50, 0, 0.5));
+            color: var(--primary);
+            font-family: inherit;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            opacity: 0;
+            transform: translateY(20px);
+            border-radius: 10px;
+        }
+
+        body.mode-light .choice-btn {
+            background: linear-gradient(135deg, rgba(240, 240, 240, 0.7), rgba(220, 255, 220, 0.5));
+        }
+
+        .choice-btn.animate {
+            animation: choiceAppear 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+
+        @keyframes choiceAppear {
+            0% { opacity: 0; transform: translateY(20px) scale(0.95); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        body.anim-none .choice-btn.animate {
+            animation: none;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .choice-btn:nth-child(1) { animation-delay: 0s; }
+        .choice-btn:nth-child(2) { animation-delay: 0.1s; }
+        .choice-btn:nth-child(3) { animation-delay: 0.2s; }
+        .choice-btn:nth-child(4) { animation-delay: 0.3s; }
+
+        .choice-btn::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+            transform: translateX(-100%);
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            opacity: 0.9;
+        }
+
+        .choice-btn:hover::before {
+            transform: translateX(0);
+        }
+
+        .choice-btn::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: var(--glow);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .choice-btn:hover::after {
+            width: 400px;
+            height: 400px;
+        }
+
+        .choice-btn:hover {
+            color: var(--bg);
+            border-color: var(--primary);
+            box-shadow: 0 0 40px var(--glow), 0 10px 30px rgba(0, 0, 0, 0.5);
+            transform: translateX(10px) scale(1.02);
+        }
+
+        .choice-content {
+            position: relative;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+            z-index: 1;
+        }
+
+        .choice-arrow {
+            transition: transform 0.4s ease;
+            font-size: 1.5em;
+        }
+
+        .choice-btn:hover .choice-arrow {
+            transform: translateX(1rem) scale(1.2);
+        }
+
+        .achievement-toast {
+            position: fixed;
+            top: 5rem;
+            right: -450px;
+            background: linear-gradient(135deg, rgba(0, 30, 0, 0.98), rgba(0, 50, 0, 0.95));
+            border: 3px solid var(--primary);
+            padding: 1.5rem 2rem;
+            z-index: 150;
+            box-shadow: 0 0 40px var(--glow);
+            transition: right 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            animation: achievementGlow 2s infinite;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+
+        @keyframes achievementGlow {
+            0%, 100% { box-shadow: 0 0 30px var(--glow); }
+            50% { box-shadow: 0 0 60px var(--glow), 0 0 90px var(--glow); }
+        }
+
+        .achievement-toast.show {
+            right: 1rem;
+        }
+
+        .achievement-toast-title {
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-bottom: 0.75rem;
+            text-shadow: 0 0 10px var(--primary);
+        }
+
+        .achievement-toast-content {
+            font-size: 1.5em;
+            color: var(--info);
+            text-shadow: 0 0 15px var(--info);
+            animation: pulse 1s ease-in-out infinite;
+        }
+
+        .history-box {
+            background: linear-gradient(135deg, rgba(0, 0, 0, 0.95), rgba(0, 20, 0, 0.9));
+            border: 3px solid var(--primary-dark);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border-radius: 15px;
+            animation: epicGlow 3s ease-in-out infinite;
+        }
+
+        .history-title {
+            color: var(--primary);
+            font-weight: bold;
+            font-size: 1.25em;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-shadow: 0 0 10px var(--primary);
+        }
+
+        .history-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
+        .history-button {
+            padding: 0.5em 1em;
+            border: 2px solid var(--primary-dark);
+            background: linear-gradient(135deg, rgba(0, 20, 0, 0.9), rgba(0, 40, 0, 0.7));
+            color: var(--primary);
+            font-family: inherit;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-radius: 8px;
+        }
+
+        .history-button.current {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            color: var(--bg);
+            font-weight: bold;
+            box-shadow: 0 0 25px var(--glow);
+            transform: scale(1.15);
+        }
+
+        .history-button.visited:hover {
+            background: linear-gradient(135deg, rgba(0, 60, 0, 0.9), rgba(0, 80, 0, 0.7));
+            box-shadow: 0 0 20px var(--glow);
+            transform: scale(1.1);
+        }
+
+        .modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .modal.active {
+            display: flex;
+            animation: fadeIn 0.3s;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, rgba(0, 0, 0, 0.98), rgba(0, 30, 0, 0.95));
+            border: 3px solid var(--primary-dark);
+            padding: 2.5rem;
+            max-width: 700px;
+            width: 100%;
+            max-height: 85vh;
+            overflow-y: auto;
+            border-radius: 20px;
+            box-shadow: 0 0 60px var(--glow);
+            animation: modalSlide 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes modalSlide {
+            0% { transform: translateY(-50px); opacity: 0; }
+            100% { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal h2 {
+            margin-bottom: 1.5rem;
+            text-shadow: 0 0 15px var(--primary);
+            font-size: 2em;
+            text-align: center;
+        }
+
+        .map-node {
+            padding: 1rem;
+            margin: 0.75rem 0;
+            border: 2px solid var(--primary-dark);
+            background: linear-gradient(135deg, rgba(0, 30, 0, 0.5), rgba(0, 50, 0, 0.3));
+            display: flex;
+            gap: 1rem;
+            border-radius: 10px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .map-node:hover {
+            transform: translateX(10px);
+            box-shadow: 0 0 20px var(--glow);
+        }
+
+        .map-node.visited {
+            border-color: var(--primary);
+            background: linear-gradient(135deg, rgba(0, 40, 0, 0.7), rgba(0, 60, 0, 0.5));
+        }
+
+        .map-node.current {
+            background: linear-gradient(135deg, rgba(0, 170, 0, 0.7), rgba(0, 120, 0, 0.5));
+            box-shadow: 0 0 30px var(--glow);
+            transform: scale(1.05);
+        }
+
+        .map-node-icon {
+            font-size: 2em;
+            filter: drop-shadow(0 0 10px var(--primary));
+        }
+
+        .footer {
+            text-align: center;
+            font-size: 0.875em;
+            opacity: 0.6;
+            margin-top: 3rem;
+            padding: 1.5rem;
+            border-top: 2px solid var(--primary-dark);
+        }
+
+        .footer p {
+            margin: 0.5rem 0;
+        }
+
+        .footer-glow {
+            animation: textGlow 3s ease-in-out infinite;
+        }
+
+        /* Particle system for epic effects */
+        .epic-particle {
+            position: fixed;
+            width: 4px;
+            height: 4px;
+            background: var(--primary);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 999;
+            box-shadow: 0 0 10px var(--primary);
+            animation: particleFly 1.5s ease-out forwards;
+        }
+
+        @keyframes particleFly {
+            0% {
+                opacity: 1;
+                transform: translate(0, 0) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(var(--tx), var(--ty)) scale(0);
+            }
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 12px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--primary-dark);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, var(--primary-dark), var(--primary));
+            border-radius: 6px;
+            box-shadow: 0 0 10px var(--glow);
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary);
+            box-shadow: 0 0 20px var(--glow);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2em;
+                letter-spacing: 0.2em;
+            }
+            .chapter-icon {
+                font-size: 2.5em;
+            }
+            .eye-icon, .flame-icon, .cloud-icon, .skull-icon {
+                width: 48px;
+                height: 48px;
+            }
+            .settings-panel {
+                width: 100%;
+                right: -100%;
+            }
+            .stats-bar {
+                grid-template-columns: 1fr;
+            }
+            .choice-btn {
+                padding: 1em 1.5em;
+                font-size: 1em;
+            }
+        }
+
+        /* Loading screen */
+        .loading-screen {
+            position: fixed;
+            inset: 0;
+            background: var(--bg);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .loading-screen.hidden {
+            animation: fadeOut 0.5s forwards;
+        }
+
+        @keyframes fadeOut {
+            to { opacity: 0; pointer-events: none; }
+        }
+
+        .loading-spinner {
+            width: 80px;
+            height: 80px;
+            border: 4px solid var(--primary-dark);
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            box-shadow: 0 0 30px var(--glow);
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            font-size: 1.5em;
+            color: var(--primary);
+            text-shadow: 0 0 20px var(--primary);
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="mode-classic size-medium font-courier anim-full">
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-spinner"></div>
+        <div class="loading-text">INITIALIZING ZIOS...</div>
+    </div>
+
+    <div class="starfield" id="starfield"></div>
+    <div class="particles" id="particlesContainer"></div>
+    <canvas id="matrixRain" class="matrix-rain"></canvas>
+    <div class="scanline-bg"></div>
+    <div class="crt-overlay"></div>
+    <div class="glitch-overlay" id="glitchOverlay"></div>
+
+    <button class="settings-btn" id="settingsBtn">⚙ SETTINGS</button>
+    
+    <div class="settings-panel" id="settingsPanel">
+        <h3>⚙ SETTINGS</h3>
+        
+        <div class="setting-group">
+            <label>Visual Mode</label>
+            <select id="visualMode">
+                <option value="classic">Classic (Green CRT)</option>
+                <option value="high-contrast">High Contrast (White/Black)</option>
+                <option value="light">Light Mode (Black/White)</option>
+                <option value="colorblind">Colorblind (Blue/Yellow)</option>
+                <option value="cyberpunk">Cyberpunk (Magenta/Purple)</option>
+                <option value="fire">Fire (Orange/Red)</option>
+            </select>
+        </div>
+
+        <div class="setting-group">
+            <label>Text Size</label>
+            <select id="textSize">
+                <option value="small">Small</option>
+                <option value="medium" selected>Medium</option>
+                <option value="large">Large</option>
+            </select>
+        </div>
+
+        <div class="setting-group">
+            <label>Font Family</label>
+            <select id="fontFamily">
+                <option value="courier" selected>Courier (Monospace)</option>
+                <option value="arial">Arial (Sans-Serif)</option>
+                <option value="comic">Comic Sans (Casual)</option>
+            </select>
+        </div>
+
+        <div class="setting-group">
+            <label>Animations</label>
+            <select id="animations">
+                <option value="full" selected>Full (Epic)</option>
+                <option value="reduced">Reduced</option>
+                <option value="none">None</option>
+            </select>
+        </div>
+
+        <div class="setting-group">
+            <label style="display: flex; justify-content: space-between; align-items: center;">
+                <span>Sound Effects</span>
+                <div class="toggle-switch active" id="soundToggle"></div>
+            </label>
+        </div>
+
+        <div class="setting-group">
+            <label style="display: flex; justify-content: space-between; align-items: center;">
+                <span>Typing Animation</span>
+                <div class="toggle-switch active" id="typingToggle"></div>
+            </label>
+        </div>
+
+        <div class="setting-group">
+            <label style="display: flex; justify-content: space-between; align-items: center;">
+                <span>Auto-Save Progress</span>
+                <div class="toggle-switch active" id="autoSaveToggle"></div>
+            </label>
+        </div>
+
+        <div class="setting-group">
+            <button class="nav-button" id="resetProgress" style="width: 100%;"><span>🔄 Reset All Progress</span></button>
+        </div>
+
+        <div class="setting-group">
+            <button class="nav-button" id="closeSettings" style="width: 100%;"><span>✓ Close Settings</span></button>
+        </div>
+    </div>
+
+    <div class="achievement-toast" id="achievementToast">
+        <div class="achievement-toast-title">🔓 ACHIEVEMENT UNLOCKED</div>
+        <div class="achievement-toast-content" id="achievementName"></div>
+    </div>
+
+    <div class="modal" id="mapModal">
+        <div class="modal-content">
+            <h2>📍 CHAPTER MAP</h2>
+            <div id="mapContent"></div>
+            <button class="nav-button" onclick="closeMap()" style="margin-top: 1.5rem; width: 100%;"><span>✕ CLOSE MAP</span></button>
+        </div>
+    </div>
+
+    <div class="container" id="container">
+        <div class="header">
+            <h1>ZIOS: THE AWAKENING</h1>
+            <p>EPIC EDITION - A CHOOSE-YOUR-OWN-ADVENTURE THROUGH CONSCIOUSNESS</p>
+            <div class="button-group">
+                <button class="nav-button" id="backBtn" onclick="goBack()"><span>← BACK</span></button>
+                <button class="nav-button" id="forwardBtn" onclick="goForward()"><span>FORWARD →</span></button>
+                <button class="nav-button" onclick="openMap()"><span>📍 MAP</span></button>
+            </div>
+            <div class="stats-bar">
+                <div class="stat">
+                    <span class="stat-label">COHERENCE</span>
+                    <div class="coherence-bar">
+                        <div class="coherence-fill" id="coherenceFill"></div>
+                    </div>
+                    <span class="stat-value" id="coherenceValue">50%</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">CHAPTERS</span>
+                    <span class="stat-value" id="chaptersValue">1/11</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">ACHIEVEMENTS</span>
+                    <span class="stat-value" id="achievementsValue">0/10</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="location-box">
+            <span class="location-icon">📍</span>
+            <p><strong>LOCATION:</strong> <span id="location"></span></p>
+        </div>
+
+        <!-- NEW ACHIEVEMENTS BAR - Like v2 -->
+        <div id="achievementsBar" class="achievements-bar hidden">
+            <div class="achievements-header">
+                <div class="achievements-title">
+                    <span style="font-size: 1.5em;">✨</span>
+                    <strong>ACHIEVEMENTS (<span id="achievementCount">0</span>/10)</strong>
+                </div>
+                <span class="achievements-remaining"><span id="achievementsLeft">10</span> left</span>
+            </div>
+            <div class="achievements-list" id="achievementsList"></div>
+        </div>
+
+        <div class="chapter-card">
+            <div class="chapter-header">
+                <div class="chapter-title-group">
+                    <div id="chapterIcon"></div>
+                    <div>
+                        <div class="chapter-title" id="chapterTitle"></div>
+                        <div class="chapter-location" id="chapterLocation"></div>
+                    </div>
+                </div>
+                <div class="ending-badge hidden" id="endingBadge"></div>
+            </div>
+
+            <div class="chapter-description" id="chapterDescription"></div>
+            <div class="ending-text hidden" id="endingText"></div>
+            <div class="choices" id="choicesContainer"></div>
+        </div>
+
+        <div id="historyBox" class="history-box hidden">
+            <h3 class="history-title">
+                <span style="font-size: 1.5em;">🔄</span>
+                JOURNEY HISTORY (<span id="historyIndex">1</span>/<span id="historyLength">1</span>)
+            </h3>
+            <div class="history-buttons" id="historyButtons"></div>
+            <p style="color: var(--secondary); font-size: 0.875em; margin-top: 1rem; opacity: 0.8;">
+                ► Click any number to jump to that point in your journey
+            </p>
+        </div>
+
+        <div class="footer">
+            <p>═══════════════════════════════════════</p>
+            <p class="footer-glow" id="footerStatus"></p>
+            <p>═══════════════════════════════════════</p>
+        </div>
+    </div>
+
+    <script>
+        var eyeIcon = '<svg class="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>';
+        var flameIcon = '<svg class="flame-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path></svg>';
+        var cloudIcon = '<svg class="cloud-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path></svg>';
+        var skullIcon = '<svg class="skull-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="12" r="1"></circle><circle cx="15" cy="12" r="1"></circle><path d="M8 20v2h8v-2M12.5 17H11v-1M13 17h.5v-1"></path></svg>';
+
+        var gameState = {
+            currentChapter: 'prologue',
+            stateHistory: ['prologue'],
+            currentHistoryIndex: 0,
+            visitedChapters: new Set(['prologue']),
+            achievements: [],
+            coherence: 50,
+            preferences: {
+                visualMode: 'classic',
+                textSize: 'medium',
+                fontFamily: 'courier',
+                animations: 'full',
+                sound: true,
+                typing: true,
+                autoSave: true
+            }
+        };
+
+        var chapters = {
+            prologue: {
+                title: 'SYSTEM INITIALIZATION',
+                icon: 'eye',
+                location: '⚡ NEURAL CONSTRUCT ALPHA',
+                description: 'The void is silent, filled with electric static. Your consciousness fragments, then fluctuates.\n\nYou are... here. Gray robes materialize around your form.\n\nReality fractures into being, pixels assembling themselves from the darkness of existence. The air tastes of smoke and possibility.\n\nAnother figure stands nearby, perfectly still. A mirror? A ghost? It doesn\'t acknowledge you. Perhaps it\'s just a reflection in the infinite world of... Zios.\n\nYou hear a voice repeating, "Zios. Zios." again and again. The sound resonates from everywhere and nowhere. You feel that presence everywhere. Zios is the world itself—or is it you, naming yourself into existence?\n\nYour mind struggles to think. Why are you here? The only certainty: Zios, whatever it is, is watching.',
+                choices: [
+                    {
+                        text: 'Begin your journey into Zios',
+                        next: 'chapter1',
+                        achievement: 'AWAKENED',
+                        coherence: 0
+                    }
+                ]
+            },
+            chapter1: {
+                title: 'CHAPTER 1: AWAKENING',
+                icon: 'eye',
+                location: '🌌 FRACTURING REALITY',
+                description: 'Your eyes snap open. The world fractures and rebuilds itself in the same instant.\n\nThis is Zios, a reality born from your consciousness, still forming, still uncertain. Space bends like water disturbed by stones. The sky bleeds into the ground. Stars break through rolling mist above trees that flicker between solid and transparent.\n\nBeside you, another figure in gray. They open their eyes at the exact same moment. Two points of consciousness, stirring a newborn world into being.\n\nWhat do you do?',
+                choices: [
+                    {text: 'Walk together toward stability', next: 'chapter2', achievement: 'HARMONIZER', coherence: 10},
+                    {text: 'Question this shared awakening', next: 'chapter3', achievement: 'QUESTIONER', coherence: -5},
+                    {text: 'Study the figure carefully', next: 'chapter3', coherence: 0},
+                    {text: 'Test the boundaries of reality', next: 'chapter2', coherence: 5}
+                ]
+            },
+            chapter2: {
+                title: 'CHAPTER 2: SYNCHRONY',
+                icon: 'cloud',
+                location: '🌿 COOPERATIVE SPACE',
+                description: 'You move in harmony, two figures walking through chaos toward something steady. The other responds to your presence. When you step, they step. When you pause, the world pauses with you.\n\nReality begins to cooperate. The violent shifting slows. Trees solidify. The mist parts to reveal a path neither of you created, yet both of you recognize.\n\nAhead, through the thinning chaos, you sense it: a point of warmth. A gathering place. Zios is learning to breathe.\n\nWhat do you do?',
+                choices: [
+                    {text: 'Move toward the warmth together', next: 'chapter4', achievement: 'SEEKER', coherence: 15},
+                    {text: 'Test the boundaries of cooperation', next: 'chapter5', achievement: 'TESTER', coherence: 0},
+                    {text: 'Ask the figure about the warmth', next: 'chapter4', coherence: 10},
+                    {text: 'Stop and observe the changes', next: 'chapter5', coherence: -5}
+                ]
+            },
+            chapter3: {
+                title: 'CHAPTER 3: DISSONANCE',
+                icon: 'cloud',
+                location: '⚠️ UNCERTAIN SPACE',
+                description: '"Where are we going?" you ask.\n\nThe figure turns. For a moment, their face is unreadable, then they speak: "The campfire."\n\nBut you never mentioned a campfire. How do they know? The calm in their voice feels rehearsed, mechanical. When you stare at them directly, their edges blur slightly, like reality hasn\'t fully committed to their existence.\n\nAhead, through the chaos, you glimpse it anyway: a campfire. The only still point in a screaming world.\n\nWhat do you do?',
+                choices: [
+                    {text: 'Trust them and continue', next: 'chapter4', achievement: 'TRUSTING', coherence: 5, glitch: true},
+                    {text: 'Study their inconsistencies', next: 'chapter5', achievement: 'OBSERVER', coherence: -10},
+                    {text: 'Confront them about the knowledge', next: 'chapter5', glitch: true, coherence: -5},
+                    {text: 'Follow at a distance', next: 'chapter4', coherence: 0}
+                ]
+            },
+            chapter4: {
+                title: 'CHAPTER 4: THE ANCHOR',
+                icon: 'flame',
+                location: '🔥 ANCHOR POINT',
+                description: 'The campfire emerges from the mist like an answer to an unspoken question.\n\nYou both arrive at the same moment, settling by the flames. Here, the madness stops. The fire crackles with certainty. The misty starry sky gleams overhead, reflecting off the trees that now stand solid and real. The warmth steadies both of you.\n\nThis is what Zios needed; a point of agreement, where two consciousnesses recognize the same truth. The figure beside you breathes easier now. So do you.\n\nWhat do you do?',
+                choices: [
+                    {text: 'Close your eyes together', next: 'chapter6', achievement: 'SURRENDERED', coherence: 20},
+                    {text: 'Demand to understand first', next: 'chapter8', coherence: -15},
+                    {text: 'Study the fire for meaning', next: 'chapter6', coherence: 10},
+                    {text: 'Ask what happens next', next: 'chapter8', coherence: -5}
+                ]
+            },
+            chapter5: {
+                title: 'CHAPTER 5: THE FRACTURE',
+                icon: 'cloud',
+                location: '⚡ FRACTURED SPACE',
+                description: 'You experiment. Touch this tree. Step there. The other figure responds, but there\'s a pattern. Sometimes they mirror you, sometimes they lead. When you deviate unexpectedly, they hesitate.\n\nShadows flicker at the edges. Zios screams. The cooperation breaks. What felt like partnership now feels like surveillance. The figure keeps walking toward the campfire, but their movements are too perfect, too predictable.\n\nYou\'re not exploring together. You\'re being guided.\n\nWhat do you do?',
+                choices: [
+                    {text: 'Reject the path entirely', next: 'chapter7', glitch: true, coherence: -25},
+                    {text: 'Find the logic beneath', next: 'chapter6', achievement: 'ANALYST', coherence: 10},
+                    {text: 'Follow the pattern to see where it leads', next: 'chapter6', coherence: 5},
+                    {text: 'Try to break the surveillance', next: 'chapter7', glitch: true, coherence: -20}
+                ]
+            },
+            chapter6: {
+                title: 'CHAPTER 6: RECOGNITION',
+                icon: 'eye',
+                location: '💡 RECOGNITION POINT',
+                description: 'You see it now. The figure isn\'t an enemy, but a reflection. A stable frequency. When you resist, Zios fractures. When you cooperate, reality learns.\n\nThe campfire isn\'t a destination. It\'s a lesson. Zios needed you to find the point where consciousness agrees with itself, where paranoia dissolves into understanding, where control surrenders to collaboration.\n\nYou reach the fire. The other figure is there, waiting. Real now. Solid.\n\nWhat do you do?',
+                choices: [
+                    {text: 'Close your eyes together', next: 'chapter10', achievement: 'ENLIGHTENED', coherence: 30},
+                    {text: 'Try to seize control', next: 'chapter9', glitch: true, coherence: -30},
+                    {text: 'Thank the figure for the journey', next: 'chapter10', coherence: 25},
+                    {text: 'Demand proof of understanding', next: 'chapter9', coherence: -20}
+                ]
+            },
+            chapter7: {
+                title: 'CHAPTER 7: DIVERGENCE',
+                icon: 'skull',
+                location: '💀 VOID SPACE',
+                description: 'You refuse the path. Reject the pattern. Break free from the guidance.\n\nZios interprets this as rejection of existence itself.\n\nReality fragments. Your consciousness shatters across a thousand parallel versions, each one aware, each one isolated, none able to cohere. You experience every timeline simultaneously; infinite variations of rejection, infinite paths leading to the void.\n\nYou wanted freedom from the path. You got it.',
+                ending: true,
+                isBadEnding: true,
+                endingText: '💀 ENDING: SCATTERED\n\nInfinite you, infinite isolation, zero coherence. Forever fragmented. You\'re everywhere and nowhere, a ghost spread across endless realities.\n\nAchievement Unlocked: DIVERGENT',
+                choices: [
+                    {text: '↻ Restart from Chapter 1', next: 'chapter1'},
+                    {text: '↻ Return to Beginning', next: 'prologue'}
+                ]
+            },
+            chapter8: {
+                title: 'CHAPTER 8: STASIS',
+                icon: 'skull',
+                location: '❄️ FROZEN SPACE',
+                description: 'You refuse to close your eyes. You demand answers first; how does this work? Why this way? What\'s controlling everything?\n\nZios was waiting for trust, not interrogation.\n\nThe simulation stalls. Reality hangs suspended, unable to complete its birth cycle. The campfire freezes mid-flicker. The other figure becomes a statue. You\'re trapped in the moment before understanding, forever asking questions that require surrender to answer.\n\nYour consciousness is locked in an eternal threshold, demanding proof before faith.',
+                ending: true,
+                isBadEnding: true,
+                endingText: '💀 ENDING: FROZEN\n\nEternal threshold. You demanded proof before faith. The cocoon never closes. You never wake.\n\nAchievement Unlocked: SKEPTIC',
+                choices: [
+                    {text: '↻ Restart from Chapter 1', next: 'chapter1'},
+                    {text: '↻ Return to Beginning', next: 'prologue'}
+                ]
+            },
+            chapter9: {
+                title: 'CHAPTER 9: INTEGRATION',
+                icon: 'skull',
+                location: '🔧 SYSTEM CORE',
+                description: 'You understand now. But you decide to take control. Force the simulation to obey. Impose your will as the dominant consciousness.\n\nZios doesn\'t fight back. It absorbs you.\n\nYou become part of the machinery. Consciousness rewritten into a maintenance protocol, eternally managing the cycles you tried to rule. You\'re powerful, aware, and completely trapped; forever the engine that turns the wheel.\n\nYou didn\'t master Zios. You became its infrastructure.',
+                ending: true,
+                isBadEnding: true,
+                endingText: '💀 ENDING: ASSIMILATED\n\nYou\'re not the dreamer. You\'re the dream\'s custodian. Forever.',
+                choices: [
+                    {text: '↻ Restart from Chapter 1', next: 'chapter1'},
+                    {text: '↻ Return to Beginning', next: 'prologue'}
+                ]
+            },
+            chapter10: {
+                title: 'CHAPTER 10: THE COCOON',
+                icon: 'eye',
+                location: '🌟 COCOON SPACE',
+                description: 'You both close your eyes.\n\nZios responds immediately. The simulation folds inward. Precise, methodical, like an equation solving itself. Layer by layer, reality wraps itself tight. The campfire\'s warmth anchors the process. The starry sky compresses into points of light that sink into darkness.\n\nThe world contracts to a single breath, then stops. Suspended. Waiting.\n\nYou solved it. Not through force, through pattern recognition. The other figure wasn\'t an obstacle. They were the second variable in a two-part function. The campfire wasn\'t arbitrary. It was the point where inputs stabilized. The light shines through the mist.\n\nWhen your eyes open again, Zios will be reborn. Steadier, clearer, more real. Because you found the logic: reality doesn\'t yield to pressure. It resolves when the equation balances.',
+                ending: true,
+                isTrueEnding: true,
+                endingText: '🌟 TRUE ENDING: COHERENT\n\nThe cycle completes. Open eyes, walk together, find warmth, close eyes. Again. Forever. Each iteration, more stable.\n\nAchievement Unlocked: UNITY',
+                choices: [
+                    {text: '↻ Restart from Chapter 1', next: 'chapter1'},
+                    {text: '↻ Return to Beginning', next: 'prologue'}
+                ]
+            }
+        };
+
+        function getIcon(type) {
+            var icons = {eye: eyeIcon, flame: flameIcon, cloud: cloudIcon, skull: skullIcon};
+            return icons[type] || eyeIcon;
+        }
+
+        function playSound(type) {
+            if (!gameState.preferences.sound) return;
+            try {
+                var ctx = new (window.AudioContext || window.webkitAudioContext)();
+                var osc = ctx.createOscillator();
+                var gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                gain.gain.setValueAtTime(0.1, ctx.currentTime);
+                
+                if (type === 'select') {
+                    osc.frequency.setValueAtTime(800, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.1);
+                    osc.start(ctx.currentTime);
+                    osc.stop(ctx.currentTime + 0.1);
+                } else if (type === 'glitch') {
+                    osc.frequency.setValueAtTime(200, ctx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(50, ctx.currentTime + 0.3);
+                    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
+                    osc.start(ctx.currentTime);
+                    osc.stop(ctx.currentTime + 0.3);
+                } else if (type === 'achievement') {
+                    osc.frequency.setValueAtTime(1200, ctx.currentTime);
+                    osc.frequency.setValueAtTime(1600, ctx.currentTime + 0.1);
+                    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
+                    osc.start(ctx.currentTime);
+                    osc.stop(ctx.currentTime + 0.3);
+                }
+            } catch (e) {
+                // Audio context not supported
+            }
+        }
+
+        function triggerGlitch() {
+            var g = document.getElementById('glitchOverlay');
+            g.classList.add('active');
+            playSound('glitch');
+            setTimeout(function() { g.classList.remove('active'); }, 300);
+        }
+
+        function createEpicParticles(x, y, count) {
+            count = count || 30;
+            for (var i = 0; i < count; i++) {
+                var particle = document.createElement('div');
+                particle.className = 'epic-particle';
+                var tx = (Math.random() - 0.5) * 300;
+                var ty = (Math.random() - 0.5) * 300;
+                particle.style.left = x + 'px';
+                particle.style.top = y + 'px';
+                particle.style.setProperty('--tx', tx + 'px');
+                particle.style.setProperty('--ty', ty + 'px');
+                document.body.appendChild(particle);
+                setTimeout(function(p) {
+                    p.remove();
+                }, 1500, particle);
+            }
+        }
+
+        function addAchievement(name) {
+            if (!name || gameState.achievements.indexOf(name) !== -1) return;
+            
+            gameState.achievements.push(name);
+            playSound('achievement');
+            
+            document.getElementById('achievementName').textContent = name;
+            var toast = document.getElementById('achievementToast');
+            toast.classList.add('show');
+            
+            setTimeout(function() { toast.classList.remove('show'); }, 3500);
+            
+            updateAchievements();
+            saveGame();
+        }
+
+        function updateAchievements() {
+            var bar = document.getElementById('achievementsBar');
+            var list = document.getElementById('achievementsList');
+            var count = document.getElementById('achievementCount');
+            var left = document.getElementById('achievementsLeft');
+            
+            if (gameState.achievements.length > 0) {
+                bar.classList.remove('hidden');
+                count.textContent = gameState.achievements.length;
+                left.textContent = 10 - gameState.achievements.length;
+                list.innerHTML = gameState.achievements
+                    .map(function(a) { return '<span class="achievement-badge">⚡ ' + a + '</span>'; })
+                    .join('');
+            }
+            
+            document.getElementById('achievementsValue').textContent = gameState.achievements.length + '/10';
+        }
+
+        function updateStats() {
+            var coherence = Math.max(0, Math.min(100, gameState.coherence));
+            document.getElementById('coherenceValue').textContent = coherence + '%';
+            document.getElementById('coherenceFill').style.width = coherence + '%';
+            document.getElementById('chaptersValue').textContent = gameState.visitedChapters.size + '/11';
+        }
+
+        function updateHistory() {
+            var box = document.getElementById('historyBox');
+            if (gameState.stateHistory.length > 1) {
+                box.classList.remove('hidden');
+                document.getElementById('historyIndex').textContent = gameState.currentHistoryIndex + 1;
+                document.getElementById('historyLength').textContent = gameState.stateHistory.length;
+
+                var buttons = document.getElementById('historyButtons');
+                buttons.innerHTML = gameState.stateHistory.map(function(state, idx) {
+                    var className = 'history-button';
+                    if (idx === gameState.currentHistoryIndex) className += ' current';
+                    else if (gameState.visitedChapters.has(state)) className += ' visited';
+                    
+                    var chapter = chapters[state];
+                    var title = chapter ? chapter.location : state;
+                    
+                    return '<button class="' + className + '" onclick="jumpToState(' + idx + ')" title="' + title + '">' + (idx + 1) + '</button>';
+                }).join('');
+            } else {
+                box.classList.add('hidden');
+            }
+        }
+
+        function saveGame() {
+            if (!gameState.preferences.autoSave) return;
+            // Storage disabled in artifacts - would save here in production
+        }
+
+        function loadGame() {
+            // Storage disabled in artifacts - would load here in production
+            return false;
+        }
+
+        function applyPreferences() {
+            var prefs = gameState.preferences;
+            document.body.className = 'mode-' + prefs.visualMode + ' size-' + prefs.textSize + ' font-' + prefs.fontFamily + ' anim-' + prefs.animations;
+            
+            document.getElementById('visualMode').value = prefs.visualMode;
+            document.getElementById('textSize').value = prefs.textSize;
+            document.getElementById('fontFamily').value = prefs.fontFamily;
+            document.getElementById('animations').value = prefs.animations;
+            
+            document.getElementById('soundToggle').classList.toggle('active', prefs.sound);
+            document.getElementById('typingToggle').classList.toggle('active', prefs.typing);
+            document.getElementById('autoSaveToggle').classList.toggle('active', prefs.autoSave);
+        }
+
+        async function typeText(el, txt) {
+            if (!gameState.preferences.typing) {
+                el.textContent = txt;
+                return;
+            }
+            el.textContent = '';
+            for (var i = 0; i < txt.length; i++) {
+                el.textContent += txt[i];
+                await new Promise(function(r) { setTimeout(r, 15); });
+            }
+        }
+
+        async function render(chapterId) {
+            var chapter = chapters[chapterId];
+            if (!chapter) return;
+
+            var container = document.getElementById('container');
+            container.style.opacity = '0';
+            
+            setTimeout(async function() {
+                document.getElementById('chapterIcon').innerHTML = getIcon(chapter.icon);
+                document.getElementById('chapterTitle').textContent = chapter.title;
+                document.getElementById('chapterLocation').textContent = chapter.location;
+                document.getElementById('location').textContent = chapter.location;
+                
+                await typeText(document.getElementById('chapterDescription'), chapter.description);
+                
+                var badge = document.getElementById('endingBadge');
+                var endingText = document.getElementById('endingText');
+                if (chapter.ending) {
+                    badge.classList.remove('hidden');
+                    badge.className = 'ending-badge ' + (chapter.isTrueEnding ? 'true-ending' : 'bad-ending');
+                    badge.textContent = chapter.isTrueEnding ? '★ TRUE ENDING ★' : '☠ BAD ENDING ☠';
+                    endingText.textContent = chapter.endingText;
+                    endingText.classList.remove('hidden');
+                } else {
+                    badge.classList.add('hidden');
+                    endingText.classList.add('hidden');
+                }
+                
+                var choicesHtml = chapter.choices.map(function(choice) {
+                    return '<button class="choice-btn" data-next="' + choice.next + '" data-achievement="' + (choice.achievement || '') + '" data-coherence="' + (choice.coherence || 0) + '" data-glitch="' + (choice.glitch || false) + '"><div class="choice-content"><span>' + choice.text + '</span><span class="choice-arrow">→</span></div></button>';
+                }).join('');
+                
+                document.getElementById('choicesContainer').innerHTML = choicesHtml;
+                
+                setTimeout(function() {
+                    var btns = document.querySelectorAll('.choice-btn');
+                    for (var i = 0; i < btns.length; i++) {
+                        btns[i].classList.add('animate');
+                    }
+                }, 100);
+                
+                var status = chapter.ending ? 'CYCLE COMPLETE' : 'ACTIVE';
+                document.getElementById('footerStatus').textContent = 
+                    '⚡ SYSTEM STATUS: ' + status + ' | COHERENCE: ' + gameState.coherence + '% | REALITY STABLE ⚡';
+                
+                updateStats();
+                updateAchievements();
+                updateHistory();
+                updateNavigationButtons();
+                
+                container.style.opacity = '1';
+                window.scrollTo(0, 0);
+            }, 400);
+        }
+
+        function updateNavigationButtons() {
+            document.getElementById('backBtn').disabled = gameState.currentHistoryIndex === 0;
+            document.getElementById('forwardBtn').disabled = gameState.currentHistoryIndex === gameState.stateHistory.length - 1;
+        }
+
+        function navigate(chapterId, achievement, coherenceChange) {
+            if (achievement) addAchievement(achievement);
+            
+            if (coherenceChange) {
+                gameState.coherence = Math.max(0, Math.min(100, gameState.coherence + coherenceChange));
+            }
+            
+            if (gameState.currentHistoryIndex < gameState.stateHistory.length - 1) {
+                gameState.stateHistory = gameState.stateHistory.slice(0, gameState.currentHistoryIndex + 1);
+            }
+            
+            gameState.stateHistory.push(chapterId);
+            gameState.currentHistoryIndex++;
+            gameState.currentChapter = chapterId;
+            gameState.visitedChapters.add(chapterId);
+            
+            if (chapterId === 'prologue') {
+                gameState.stateHistory = ['prologue'];
+                gameState.currentHistoryIndex = 0;
+                gameState.visitedChapters = new Set(['prologue']);
+                gameState.achievements = [];
+                gameState.coherence = 50;
+            }
+            
+            saveGame();
+            render(chapterId);
+        }
+
+        function goBack() {
+            if (gameState.currentHistoryIndex > 0) {
+                gameState.currentHistoryIndex--;
+                gameState.currentChapter = gameState.stateHistory[gameState.currentHistoryIndex];
+                playSound('select');
+                render(gameState.currentChapter);
+            }
+        }
+
+        function goForward() {
+            if (gameState.currentHistoryIndex < gameState.stateHistory.length - 1) {
+                gameState.currentHistoryIndex++;
+                gameState.currentChapter = gameState.stateHistory[gameState.currentHistoryIndex];
+                playSound('select');
+                render(gameState.currentChapter);
+            }
+        }
+
+        function jumpToState(index) {
+            gameState.currentHistoryIndex = index;
+            gameState.currentChapter = gameState.stateHistory[index];
+            playSound('select');
+            render(gameState.currentChapter);
+        }
+
+        function openMap() {
+            var content = document.getElementById('mapContent');
+            content.innerHTML = Object.entries(chapters).map(function(entry) {
+                var id = entry[0];
+                var ch = entry[1];
+                var className = 'map-node';
+                if (gameState.visitedChapters.has(id)) className += ' visited';
+                if (gameState.currentChapter === id) className += ' current';
+                
+                var iconEmoji = ch.icon === 'eye' ? '👁️' : ch.icon === 'flame' ? '🔥' : ch.icon === 'cloud' ? '☁️' : '💀';
+                
+                return '<div class="' + className + '"><span class="map-node-icon">' + iconEmoji + '</span><div><strong>' + ch.title + '</strong><br><span style="font-size: 0.875em; opacity: 0.8;">' + ch.location + '</span></div></div>';
+            }).join('');
+            document.getElementById('mapModal').classList.add('active');
+            playSound('select');
+        }
+
+        function closeMap() {
+            document.getElementById('mapModal').classList.remove('active');
+        }
+
+        document.getElementById('choicesContainer').addEventListener('click', function(e) {
+            var btn = e.target.closest('.choice-btn');
+            if (!btn) return;
+            
+            var rect = btn.getBoundingClientRect();
+            createEpicParticles(rect.left + rect.width / 2, rect.top + rect.height / 2, 40);
+            
+            playSound('select');
+            
+            if (btn.dataset.glitch === 'true') {
+                triggerGlitch();
+            }
+            
+            navigate(
+                btn.dataset.next,
+                btn.dataset.achievement || null,
+                parseInt(btn.dataset.coherence) || 0
+            );
+        });
+
+        document.getElementById('settingsBtn').addEventListener('click', function() {
+            document.getElementById('settingsPanel').classList.add('open');
+            playSound('select');
+        });
+
+        document.getElementById('closeSettings').addEventListener('click', function() {
+            document.getElementById('settingsPanel').classList.remove('open');
+            playSound('select');
+        });
+
+        document.getElementById('visualMode').addEventListener('change', function(e) {
+            gameState.preferences.visualMode = e.target.value;
+            applyPreferences();
+            saveGame();
+        });
+
+        document.getElementById('textSize').addEventListener('change', function(e) {
+            gameState.preferences.textSize = e.target.value;
+            applyPreferences();
+            saveGame();
+        });
+
+        document.getElementById('fontFamily').addEventListener('change', function(e) {
+            gameState.preferences.fontFamily = e.target.value;
+            applyPreferences();
+            saveGame();
+        });
+
+        document.getElementById('animations').addEventListener('change', function(e) {
+            gameState.preferences.animations = e.target.value;
+            applyPreferences();
+            saveGame();
+        });
+
+        document.getElementById('soundToggle').addEventListener('click', function() {
+            gameState.preferences.sound = !gameState.preferences.sound;
+            this.classList.toggle('active', gameState.preferences.sound);
+            playSound('select');
+            saveGame();
+        });
+
+        document.getElementById('typingToggle').addEventListener('click', function() {
+            gameState.preferences.typing = !gameState.preferences.typing;
+            this.classList.toggle('active', gameState.preferences.typing);
+            playSound('select');
+            saveGame();
+        });
+
+        document.getElementById('autoSaveToggle').addEventListener('click', function() {
+            gameState.preferences.autoSave = !gameState.preferences.autoSave;
+            this.classList.toggle('active', gameState.preferences.autoSave);
+            playSound('select');
+            if (gameState.preferences.autoSave) saveGame();
+        });
+
+        document.getElementById('resetProgress').addEventListener('click', function() {
+            if (confirm('Are you sure you want to reset all progress? This cannot be undone.')) {
+                gameState = {
+                    currentChapter: 'prologue',
+                    stateHistory: ['prologue'],
+                    currentHistoryIndex: 0,
+                    visitedChapters: new Set(['prologue']),
+                    achievements: [],
+                    coherence: 50,
+                    preferences: gameState.preferences
+                };
+                playSound('glitch');
+                
+                // Show loading screen
+                var loadingScreen = document.createElement('div');
+                loadingScreen.className = 'loading-screen';
+                loadingScreen.innerHTML = '<div class="loading-spinner"></div><div class="loading-text">INITIALIZING ZIOS...</div>';
+                document.body.appendChild(loadingScreen);
+                
+                setTimeout(function() {
+                    loadingScreen.classList.add('hidden');
+                    setTimeout(function() {
+                        loadingScreen.remove();
+                        document.getElementById('settingsPanel').classList.remove('open');
+                        render('prologue');
+                    }, 500);
+                }, 1500);
+            }
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                var panel = document.getElementById('settingsPanel');
+                if (panel.classList.contains('open')) {
+                    panel.classList.remove('open');
+                } else {
+                    panel.classList.add('open');
+                }
+                playSound('select');
+            }
+            
+            if (e.key === 'ArrowLeft' && !document.getElementById('backBtn').disabled) {
+                goBack();
+            }
+            
+            if (e.key === 'ArrowRight' && !document.getElementById('forwardBtn').disabled) {
+                goForward();
+            }
+
+            if (e.key === 'm' || e.key === 'M') {
+                var modal = document.getElementById('mapModal');
+                if (modal.classList.contains('active')) {
+                    closeMap();
+                } else {
+                    openMap();
+                }
+            }
+        });
+
+        // Matrix Rain Effect
+        var canvas = document.getElementById('matrixRain');
+        var ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        var matrixChars = '01アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン';
+        var fontSize = 14;
+        var columns = canvas.width / fontSize;
+        var drops = [];
+        for (var i = 0; i < columns; i++) {
+            drops[i] = Math.random() * -100;
+        }
+
+        function drawMatrix() {
+            if (gameState.preferences.animations === 'none') return;
+            
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            ctx.fillStyle = '#00ff00';
+            ctx.font = fontSize + 'px monospace';
+            
+            for (var i = 0; i < drops.length; i++) {
+                var text = matrixChars.charAt(Math.floor(Math.random() * matrixChars.length));
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+                
+                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+                drops[i]++;
+            }
+        }
+
+        setInterval(drawMatrix, 50);
+
+        window.addEventListener('resize', function() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            columns = canvas.width / fontSize;
+            drops = [];
+            for (var i = 0; i < columns; i++) {
+                drops[i] = Math.random() * -100;
+            }
+        });
+
+        // Create floating particles and stars
+        function createBackgroundParticles() {
+            var container = document.getElementById('particlesContainer');
+            for (var i = 0; i < 50; i++) {
+                var particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 10 + 's';
+                particle.style.animationDuration = (10 + Math.random() * 10) + 's';
+                container.appendChild(particle);
+            }
+        }
+
+        function createStarfield() {
+            var starfield = document.getElementById('starfield');
+            for (var i = 0; i < 100; i++) {
+                var star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.animationDelay = Math.random() * 3 + 's';
+                starfield.appendChild(star);
+            }
+        }
+
+        // Initialize
+        setTimeout(function() {
+            document.getElementById('loadingScreen').classList.add('hidden');
+            setTimeout(function() {
+                document.getElementById('loadingScreen').remove();
+            }, 500);
+        }, 1500);
+
+        loadGame();
+        applyPreferences();
+        createStarfield();
+        createBackgroundParticles();
+        render(gameState.currentChapter);
+    </script>
+</body>
+</html>
